@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Panel Administrativo POS - GESCOM RTS</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    :root {
+      --primary: #3498db;
+      --primary-hover: #2980b9;
+      --success: #27ae60;
+      --success-hover: #219653;
+      --dark: #1f2a38;
+      --darker: #2c3e50;
+      --light: #f4f6f9;
+      --white: #ffffff;
+      --text: #333;
+    }
+    body { margin:0; font-family:'Segoe UI',Arial,sans-serif; background:var(--light); color:var(--text); }
+    
+    .sidebar {
+      width:250px; height:100vh; position:fixed;
+      background:linear-gradient(180deg, var(--dark), var(--darker));
+      color:var(--white); padding:25px 20px;
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+    }
+    .brand { display: flex; align-items: center; margin-bottom: 30px; gap: 10px; }
+    /* Se utiliza la imagen del avatar real de tu canal de YouTube */
+    .brand img { width: 45px; height: 45px; border-radius: 50%; border: 2px solid var(--white); }
+    .sidebar h2 { margin: 0; font-size: 18px; letter-spacing: 1px;}
+    
+    .sidebar a {
+      display:block; color:var(--white); text-decoration:none;
+      padding:12px 15px; border-radius:8px; margin-bottom:8px;
+      cursor: pointer; transition: background 0.3s, border-left 0.3s;
+      border-left: 4px solid transparent;
+    }
+    .sidebar a:hover, .sidebar a.active { 
+      background:rgba(255,255,255,0.15); 
+      border-left: 4px solid var(--primary); 
+    }
+
+    .content { margin-left:250px; padding:40px; }
+
+    .card { 
+      background:var(--white); padding:25px; border-radius:14px; 
+      box-shadow:0 6px 18px rgba(0,0,0,0.05); margin-bottom: 25px; 
+    }
+
+    h1,h2,h3 { margin-top:0; color:var(--darker); }
+
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; }
+    .stat-card { 
+      background: linear-gradient(135deg, var(--primary), var(--primary-hover)); 
+      color: white; padding: 20px; border-radius: 12px; box-shadow: 0 4px 10px rgba(52,152,219,0.3);
+    }
+    .stat-card h3 { color: white; margin: 0 0 10px 0; font-size: 16px; opacity: 0.9; }
+    .stat-card .value { font-size: 28px; font-weight: bold; margin: 0; }
+    
+    .stat-card.green { background: linear-gradient(135deg, var(--success), #2ecc71); box-shadow: 0 4px 10px rgba(39,174,96,0.3); }
+    .stat-card.purple { background: linear-gradient(135deg, #9b59b6, #8e44ad); box-shadow: 0 4px 10px rgba(155,89,182,0.3); }
+
+    .quick-actions button {
+      padding:12px 20px; border:none; border-radius:8px; margin:5px;
+      background:var(--primary); color:white; font-weight: bold; cursor:pointer; transition: 0.3s;
+    }
+    .quick-actions button:hover { background:var(--primary-hover); transform: translateY(-2px); box-shadow: 0 4px 8px rgba(0,0,0,0.15); }
+
+    table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+    th, td { padding: 12px 15px; text-align: left; border-bottom: 1px solid #eee; }
+    th { background: #f8f9fa; font-weight: 600; color: #555; border-radius: 6px 6px 0 0; }
+    tr:hover { background: #fcfcfc; }
+    
+    .badge { padding: 5px 10px; border-radius: 20px; font-size: 12px; font-weight: bold; }
+    .badge.active { background: #e8f8f5; color: var(--success); }
+    .badge.inactive { background: #fdedec; color: #e74c3c; }
+
+    input, select { 
+      width:100%; padding:12px; margin-top:8px; margin-bottom:20px; 
+      border-radius:8px; border:1px solid #ddd; box-sizing: border-box; 
+      font-family: inherit;
+    }
+    input:focus, select:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(52,152,219,0.2); }
+
+    button.submit { 
+      background:var(--success); color:white; padding: 12px 20px; 
+      border: none; border-radius: 8px; font-size: 16px; cursor: pointer; 
+      width: 100%; font-weight: bold; transition: 0.3s;
+    }
+    button.submit:hover { background:var(--success-hover); }
+
+    .btn-add { background: var(--darker); color: white; padding: 10px 15px; border: none; border-radius: 6px; cursor: pointer; font-weight: 600; transition:0.2s;}
+    .btn-add:hover { background: var(--dark); transform: scale(1.02); }
+
+    .video-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+    .video-card { border-radius: 12px; overflow: hidden; background: white; border: 1px solid #eee; box-shadow: 0 4px 12px rgba(0,0,0,0.04); transition: 0.3s;}
+    .video-card:hover { transform: translateY(-5px); box-shadow: 0 8px 16px rgba(0,0,0,0.1); }
+    .video-card iframe { width: 100%; aspect-ratio: 16/9; border: none; }
+    .video-card .info { padding: 15px; }
+    .video-card h3 { font-size: 16px; margin-bottom: 5px; color: var(--darker); }
+    .video-card p { font-size: 13px; color: #666; margin: 0; line-height: 1.4; }
+  </style>
+</head>
+<body>
+
+<div class="sidebar">
+  <div class="brand">
+    <img src="https://yt3.ggpht.com/S2GEMXP9iRq8vEozYULkApu8U_DfRY0k7JFh10dJMZr4WPQoUT6r-FnItVYjujLaIshUfqp6BQ=s88-c-k-c0x00ffffff-no-rj" alt="GESCOM RTS Logo">
+    <h2>GESCOM RTS</h2>
+  </div>
+  <a onclick="cargarVista('inicio')" id="nav-inicio">🏠 Inicio</a>
+  <a onclick="cargarVista('dashboard')" id="nav-dashboard">📊 Dashboard</a>
+  <a onclick="cargarVista('clientes')" id="nav-clientes">👥 Clientes</a>
+  <a onclick="cargarVista('productos')" id="nav-productos">📦 Productos</a>
+  <a onclick="cargarVista('ventas')" id="nav-ventas">💰 Ventas</a>
+  <a onclick="cargarVista('tutoriales')" id="nav-tutoriales">📺 Tutoriales</a>
+  <a onclick="cargarVista('config')" id="nav-config">⚙️ Configuración</a>
+</div>
+
+<div class="content" id="contenido"></div>
+
+<script>
+function cargarVista(vista){
+  // Actualizar el estilo activo de la navegación
+  document.querySelectorAll('.sidebar a').forEach(a => a.classList.remove('active'));
+  const activeNav = document.getElementById('nav-' + vista);
+  if(activeNav) activeNav.classList.add('active');
+
+  const usuario = '${user || 'Administrador'}';
+
+  const vistas = {
+    inicio: \`
+      <div class="card">
+        <h1>Bienvenido, \${usuario} 👋</h1>
+        <p>Este es el panel administrativo de tu sistema POS. Desde aquí podrás gestionar operaciones, visualizar estadísticas, capacitarte con nuestros tutoriales y administrar tu negocio de manera centralizada.</p>
+      </div>
+      <div class="card quick-actions">
+        <h2>⚡ Accesos rápidos</h2>
+        <button onclick="cargarVista('nuevaVenta')">➕ Nueva Venta</button>
+        <button onclick="cargarVista('nuevoCliente')">👤 Agregar Cliente</button>
+        <button onclick="cargarVista('nuevoProducto')">📦 Agregar Producto</button>
+      </div>
+    \`,
+
+    dashboard: \`
+      <div class="grid-3">
+        <div class="stat-card">
+          <h3>Ventas de Hoy</h3>
+          <p class="value">$ 1.850.000</p>
+        </div>
+        <div class="stat-card green">
+          <h3>Transacciones</h3>
+          <p class="value">64</p>
+        </div>
+        <div class="stat-card purple">
+          <h3>Clientes Registrados</h3>
+          <p class="value">326</p>
+        </div>
+      </div>
+      <div class="card" style="margin-top: 25px;">
+        <h2>Últimos Movimientos</h2>
+        <table>
+          <tr><th>Hora</th><th>Tipo</th><th>Monto</th><th>Estado</th></tr>
+          <tr><td>13:45</td><td>Venta en Efectivo</td><td>$ 45.000</td><td><span class="badge active">Completado</span></td></tr>
+          <tr><td>13:12</td><td>Venta con Tarjeta</td><td>$ 112.500</td><td><span class="badge active">Completado</span></td></tr>
+          <tr><td>12:30</td><td>Devolución</td><td>-$ 15.000</td><td><span class="badge inactive">Reembolsado</span></td></tr>
+        </table>
+      </div>
+    \`,
+
+    clientes: \`
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 20px;">
+          <h2 style="margin:0;">Directorio de Clientes</h2>
+          <button class="btn-add" onclick="cargarVista('nuevoCliente')">+ Nuevo Cliente</button>
+        </div>
+        <table>
+          <thead>
+            <tr><th>ID</th><th>Nombre / Razón Social</th><th>Teléfono</th><th>Email</th><th>Última Compra</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>#1001</td><td>Juan Pérez</td><td>320 123 4567</td><td>juan.p@email.com</td><td>Hoy</td></tr>
+            <tr><td>#1002</td><td>María Gómez</td><td>311 987 6543</td><td>maria.g@email.com</td><td>Ayer</td></tr>
+            <tr><td>#1003</td><td>Distribuidora ABC S.A.S.</td><td>601 555 1234</td><td>compras@abc.com</td><td>Hace 3 días</td></tr>
+            <tr><td>#1004</td><td>Restaurante El Buen Sabor</td><td>300 456 7890</td><td>contacto@buensabor.com</td><td>Hace 1 semana</td></tr>
+          </tbody>
+        </table>
+      </div>
+    \`,
+
+    productos: \`
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 20px;">
+          <h2 style="margin:0;">Inventario de Productos</h2>
+          <button class="btn-add" onclick="cargarVista('nuevoProducto')">+ Nuevo Producto</button>
+        </div>
+        <table>
+          <thead>
+            <tr><th>Código</th><th>Producto</th><th>Categoría</th><th>Precio</th><th>Stock</th><th>Estado</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>PRD-001</td><td>Café Americano</td><td>Bebidas Calientes</td><td>$ 4.500</td><td>50</td><td><span class="badge active">Activo</span></td></tr>
+            <tr><td>PRD-002</td><td>Hamburguesa Especial</td><td>Comidas Rápidas</td><td>$ 22.000</td><td>35</td><td><span class="badge active">Activo</span></td></tr>
+            <tr><td>PRD-003</td><td>Jugo Natural Mora</td><td>Bebidas Frías</td><td>$ 7.000</td><td>12</td><td><span class="badge inactive">Bajo stock</span></td></tr>
+            <tr><td>PRD-004</td><td>Porción Papas Fritas</td><td>Acompañamientos</td><td>$ 5.500</td><td>80</td><td><span class="badge active">Activo</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    \`,
+
+    ventas: \`
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 20px;">
+          <h2 style="margin:0;">Historial de Ventas</h2>
+          <button class="btn-add" onclick="cargarVista('nuevaVenta')">+ Registrar Venta</button>
+        </div>
+        <table>
+          <thead>
+            <tr><th>Nº Factura</th><th>Fecha</th><th>Cliente</th><th>Total</th><th>Método de Pago</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>FAC-00123</td><td>Hoy, 13:45</td><td>Cliente General</td><td>$ 45.000</td><td>Efectivo</td></tr>
+            <tr><td>FAC-00122</td><td>Hoy, 13:12</td><td>Juan Pérez</td><td>$ 112.500</td><td>Tarjeta Crédito</td></tr>
+            <tr><td>FAC-00121</td><td>Ayer, 18:30</td><td>Distribuidora ABC</td><td>$ 350.000</td><td>Transferencia</td></tr>
+            <tr><td>FAC-00120</td><td>Ayer, 14:15</td><td>María Gómez</td><td>$ 18.500</td><td>Tarjeta Débito</td></tr>
+          </tbody>
+        </table>
+      </div>
+    \`,
+    
+    tutoriales: \`
+      <div class="card">
+        <h2>Guías y Tutoriales (GESCOM RTS)</h2>
+        <p>Mejora tu dominio del sistema con estos videos de nuestro canal oficial.</p>
+        
+        <div class="video-grid">
+          
+          <div class="video-card">
+            <iframe src="https://www.youtube.com/embed/o1awIiZL4I4" allowfullscreen></iframe>
+            <div class="info">
+              <h3>Instalación y Prueba</h3>
+              <p>Aprende a descargar, instalar y probar rápidamente la versión demo de GesCom RTS.</p>
+            </div>
+          </div>
+
+          <div class="video-card">
+            <iframe src="https://www.youtube.com/embed/P4Cssu1fUjk" allowfullscreen></iframe>
+            <div class="info">
+              <h3>Facturación por Contingencia</h3>
+              <p>Demostración del funcionamiento del modo contingencia en nuestro sistema POS.</p>
+            </div>
+          </div>
+
+          <div class="video-card">
+            <iframe src="https://www.youtube.com/embed/UHnw95k5Ptg" allowfullscreen></iframe>
+            <div class="info">
+              <h3>FactMesas (Restaurantes)</h3>
+              <p>Conoce nuestro módulo de facturación y control especializado para restaurantes.</p>
+            </div>
+          </div>
+          
+          <div class="video-card">
+            <iframe src="https://www.youtube.com/embed/2hPJtzyaI5k" allowfullscreen></iframe>
+            <div class="info">
+              <h3>AppPedidosRTS</h3>
+              <p>Toma pedidos en tu dispositivo móvil y factúralos directo en la PC. Innovador y fácil.</p>
+            </div>
+          </div>
+
+        </div>
+        
+        <div style="margin-top: 25px; text-align: center;">
+          <a href="https://www.youtube.com/@gescomrts/videos" target="_blank" style="display:inline-block; padding:12px 25px; background:#ff0000; color:white; text-decoration:none; border-radius:8px; font-weight:bold; transition: 0.3s;" onmouseover="this.style.background='#cc0000'" onmouseout="this.style.background='#ff0000'">Ver todos los videos en YouTube</a>
+        </div>
+      </div>
+    \`,
+
+    config: \`
+      <div class="card">
+        <h2>Configuración del Sistema</h2>
+        <p>Aquí podrás ajustar los parámetros principales de tu negocio e impresoras.</p>
+        
+        <div class="grid-3" style="margin-top:20px;">
+          <div>
+            <label><strong>Nombre del Negocio</strong></label>
+            <input type="text" value="Mi Negocio Comercial">
+          </div>
+          <div>
+            <label><strong>RUT / NIT</strong></label>
+            <input type="text" value="900.123.456-7">
+          </div>
+          <div>
+            <label><strong>Porcentaje IVA (%)</strong></label>
+            <input type="number" value="19">
+          </div>
+        </div>
+        <button class="submit" style="width:auto; margin-top: 10px;" onclick="alert('✅ Configuración guardada correctamente');">Guardar Cambios</button>
+      </div>
+    \`,
+
+    nuevoCliente: \`
+      <div class="card" style="max-width: 600px; margin: 0 auto;">
+        <h2>👤 Registrar Nuevo Cliente</h2>
+        <label>Nombre Completo / Razón Social</label>
+        <input placeholder="Ej. Carlos Mendoza">
+        <label>Teléfono o Celular</label>
+        <input placeholder="Ej. 300 123 4567">
+        <label>Correo Electrónico</label>
+        <input placeholder="ejemplo@correo.com">
+        <label>Dirección</label>
+        <input placeholder="Avenida Siempre Viva 123">
+        <button class="submit" onclick="alert('✅ Cliente guardado correctamente'); cargarVista('clientes');">Guardar Cliente</button>
+      </div>
+    \`,
+
+    nuevoProducto: \`
+      <div class="card" style="max-width: 600px; margin: 0 auto;">
+        <h2>📦 Registrar Nuevo Producto</h2>
+        <label>Nombre del producto</label>
+        <input placeholder="Ej. Refresco Personal">
+        <label>Precio de Venta</label>
+        <input placeholder="Ej. 3500" type="number">
+        <label>Categoría</label>
+        <input placeholder="Ej. Bebidas">
+        <label>Estado del producto</label>
+        <select>
+          <option>Activo</option>
+          <option>Inactivo</option>
+        </select>
+        <button class="submit" onclick="alert('✅ Producto guardado exitosamente'); cargarVista('productos');">Guardar Producto</button>
+      </div>
+    \`,
+
+    nuevaVenta: \`
+      <div class="card" style="max-width: 600px; margin: 0 auto;">
+        <h2>💰 Generar Nueva Venta</h2>
+        <label>Buscar Producto (Código o Nombre)</label>
+        <input placeholder="Ej. PRD-001">
+        
+        <div style="display: flex; gap: 15px;">
+          <div style="flex: 1;">
+            <label>Cantidad</label>
+            <input type="number" value="1" min="1">
+          </div>
+          <div style="flex: 1;">
+            <label>Precio Unitario</label>
+            <input placeholder="$ 0" type="number">
+          </div>
+        </div>
+        
+        <label>Método de Pago</label>
+        <select>
+          <option>Efectivo</option>
+          <option>Tarjeta de Crédito / Débito</option>
+          <option>Transferencia Bancaria (Nequi/Daviplata)</option>
+        </select>
+        <button class="submit" onclick="alert('✅ Venta registrada correctamente'); cargarVista('ventas');">Finalizar Venta e Imprimir</button>
+      </div>
+    \`
+  };
+
+  const contenido = document.getElementById("contenido");
+  
+  // Pequeña animación de desvanecimiento al cambiar de vistas
+  contenido.style.opacity = 0;
+  setTimeout(() => {
+    contenido.innerHTML = vistas[vista] || vistas.inicio;
+    contenido.style.transition = "opacity 0.3s ease-in-out";
+    contenido.style.opacity = 1;
+  }, 50);
+}
+
+// Inicializar la aplicación cargando la vista de inicio
+cargarVista('inicio');
+</script>
+
+</body>
+</html>
