@@ -1,0 +1,45 @@
+```
+# Compiled and build artifacts
+*.dproj
+*.drc
+*.dcu
+*.bpl
+*.dcp
+*.map
+*.tds
+*.local
+*.identcache
+*.stat
+*.tgs
+*.groupproj
+*.sproj
+*.rsm
+*.log
+
+# Dependencies
+__history/
+[Dd]ephi*/bin/
+[Dd]ephi*/lib/
+[Dd]ephi*/temp/
+
+# Build outputs
+Win32/
+Win64/
+MacOS/
+Linux/
+*.apk
+*.exe
+*.dll
+*.so
+
+# IDE
+*.identcache
+*.local
+*.stat
+*.tgs
+*.sproj
+*.groupproj
+
+# Logs
+*.log
+```
